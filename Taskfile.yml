@@ -1,0 +1,81 @@
+version: '3'
+
+vars:
+  BMC_IP: localhost
+  BMC_PORT: 2443
+  BMC_USER: root
+  BMC_PASS: 0penBmc
+  BASE_URL: https://{{.BMC_IP}}:{{.BMC_PORT}}
+
+tasks:
+  test-all:
+    desc: Запустить все тесты
+    cmds:
+      - pytest test_redfish.py -v
+
+  test-auth:
+    desc: Тест аутентификации
+    cmds:
+      - pytest test_redfish.py::test_auth_create_session -v
+
+  test-get-system-info:
+    desc: Тест получения информации о системе
+    cmds:
+      - pytest test_redfish.py::test_get_system_info -v
+
+  test-power-on:
+    desc: Тест включения сервера
+    cmds:
+      - pytest test_redfish.py::test_power_on_system -v
+
+  test-cpu-temperature:
+    desc: Тест температуры CPU
+    cmds:
+      - pytest test_redfish.py::test_cpu_temperature_within_limits -v -s
+
+  test-cpu-sensors:
+    desc: Тест датчиков CPU Redfish vs IPMI
+    cmds:
+      - pytest test_redfish.py::test_cpu_sensors_redfish_vs_ipmi -v -s
+
+  curl-thermal-metrics:
+    desc: curl Thermal Metrics
+    cmds:
+      - echo "Thermal Metrics:"
+      - |
+        curl -k -u {{.BMC_USER}}:{{.BMC_PASS}} {{.BASE_URL}}/redfish/v1/Chassis/chassis/ThermalSubsystem/ThermalMetrics
+
+  curl-sensors:
+    desc: curl Sensors
+    cmds:
+      - echo "Sensors:"
+      - |
+        curl -k -u {{.BMC_USER}}:{{.BMC_PASS}} {{.BASE_URL}}/redfish/v1/Chassis/chassis/Sensors
+
+  curl-root:
+    desc: curl корневого Redfish
+    cmds:
+      - echo "Root Redfish:"
+      - |
+        curl -k -u {{.BMC_USER}}:{{.BMC_PASS}} {{.BASE_URL}}/redfish/v1/
+
+  curl-chassis:
+    desc: curl Chassis
+    cmds:
+      - echo "Chassis collection:"
+      - |
+        curl -k -u {{.BMC_USER}}:{{.BMC_PASS}} {{.BASE_URL}}/redfish/v1/Chassis
+
+  curl-chassis-item:
+    desc: curl Chassis item
+    cmds:
+      - echo "Chassis 'chassis':"
+      - |
+        curl -k -u {{.BMC_USER}}:{{.BMC_PASS}} {{.BASE_URL}}/redfish/v1/Chassis/chassis
+
+  curl-system:
+    desc: curl Systems/system
+    cmds:
+      - echo "System info:"
+      - |
+        curl -k -u {{.BMC_USER}}:{{.BMC_PASS}} {{.BASE_URL}}/redfish/v1/Systems/system
